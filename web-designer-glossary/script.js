@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
 	// 1. Swiper（カルーセル）の初期化
-	const swiper = new Swiper(".mySwiper", {
+	if (typeof Swiper === "function") new Swiper(".mySwiper", {
 		loop: true,
 		// disableOnInteraction: true → ユーザーが自分で操作したら自動再生を止める
 		// （読んでいる途中で勝手に切り替わらないようにするため）
@@ -43,17 +43,48 @@ document.addEventListener("DOMContentLoaded", () => {
 		mobileNavList.innerHTML = globalNavUl.innerHTML;
 	}
 
-	// CSSの設定に合わせて body に "nav-open" クラスを付け外しする
-	const toggleMobileMenu = () => {
-		document.body.classList.toggle("nav-open");
-	};
+	if (hamburgerBtn && mobileNav && closeMobileNavBtn && mobileNavOverlay) {
+		const mobileWidth = window.matchMedia("(max-width: 768px)");
+		const closeMobileMenu = (restoreFocus = true) => {
+			if (mobileNav.inert) return;
+			if (restoreFocus) hamburgerBtn.focus();
+			mobileNav.inert = true;
+			hamburgerBtn.setAttribute("aria-expanded", "false");
+			document.body.classList.remove("nav-open");
+		};
 
-	// ボタンや背景をクリックした時に発動
-	if (hamburgerBtn) hamburgerBtn.addEventListener("click", toggleMobileMenu);
-	if (closeMobileNavBtn)
-		closeMobileNavBtn.addEventListener("click", toggleMobileMenu);
-	if (mobileNavOverlay)
-		mobileNavOverlay.addEventListener("click", toggleMobileMenu);
+		hamburgerBtn.addEventListener("click", () => {
+			if (!mobileNav.inert) {
+				closeMobileMenu();
+				return;
+			}
+			mobileNav.inert = false;
+			hamburgerBtn.setAttribute("aria-expanded", "true");
+			document.body.classList.add("nav-open");
+			closeMobileNavBtn.focus();
+		});
+		closeMobileNavBtn.addEventListener("click", () => closeMobileMenu());
+		mobileNavOverlay.addEventListener("click", () => closeMobileMenu());
+		mobileNav.addEventListener("keydown", (e) => {
+			if (e.key === "Escape") {
+				e.preventDefault();
+				closeMobileMenu();
+			}
+			if (e.key === "Tab") {
+				const controls = [closeMobileNavBtn, ...mobileNavList.querySelectorAll("a[href]")];
+				const index = controls.indexOf(document.activeElement);
+				const step = e.shiftKey ? -1 : 1;
+				e.preventDefault();
+				controls[(index + step + controls.length) % controls.length].focus();
+			}
+		});
+		document.addEventListener("focusin", (e) => {
+			if (e.target !== hamburgerBtn && !mobileNav.contains(e.target)) closeMobileMenu(false);
+		});
+		mobileWidth.addEventListener("change", (e) => {
+			if (!e.matches) closeMobileMenu(false);
+		});
+	}
 
 	// =========================================
 	// 授業用ギミック：解説ハイライトの制御

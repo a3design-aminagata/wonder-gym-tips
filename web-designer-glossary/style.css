@@ -387,6 +387,7 @@ details[open] summary::after {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
+	overflow-y: auto;
 }
 .mobile-nav__header {
 	display: flex;
