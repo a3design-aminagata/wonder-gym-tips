@@ -117,22 +117,19 @@ document.addEventListener("DOMContentLoaded", () => {
 		target.appendChild(popup);
 	});
 
-	document.addEventListener("keydown", (e) => {
-		if (
-			e.target.tagName.toLowerCase() === "input" ||
-			e.target.tagName.toLowerCase() === "textarea"
-		)
-			return;
+	const toggleHintBtn = document.getElementById("toggleHintBtn");
+	const toggleHints = () => {
+		const shown = document.body.classList.toggle("show-hints");
+		toggleHintBtn?.setAttribute("aria-pressed", String(shown));
+	};
 
-		if (e.key.toLowerCase() === "z") {
-			document.body.classList.toggle("show-hints");
-		}
+	document.addEventListener("keydown", (e) => {
+		if (e.defaultPrevented || e.isComposing || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+		const target = e.target;
+		if (target instanceof HTMLElement &&
+			(target.isContentEditable || target.closest("input, textarea, select"))) return;
+		if (e.key.toLowerCase() === "z") toggleHints();
 	});
 
-	const toggleHintBtn = document.getElementById("toggleHintBtn");
-	if (toggleHintBtn) {
-		toggleHintBtn.addEventListener("click", () => {
-			document.body.classList.toggle("show-hints");
-		});
-	}
+	toggleHintBtn?.addEventListener("click", toggleHints);
 });
