@@ -1,16 +1,27 @@
 document.addEventListener("DOMContentLoaded", () => {
 	// 1. Swiper（カルーセル）の初期化
-	if (typeof Swiper === "function") new Swiper(".mySwiper", {
-		loop: true,
-		// disableOnInteraction: true → ユーザーが自分で操作したら自動再生を止める
-		// （読んでいる途中で勝手に切り替わらないようにするため）
-		autoplay: { delay: 3000, disableOnInteraction: true },
-		pagination: { el: ".swiper-pagination", clickable: true },
-		navigation: {
-			nextEl: ".swiper-button-next",
-			prevEl: ".swiper-button-prev",
-		},
-	});
+	const carouselEl = document.querySelector(".mySwiper");
+	if (carouselEl && typeof Swiper === "function") {
+		const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const carousel = new Swiper(carouselEl, {
+			loop: true,
+			// 読み始めたら止め、端末で動きを減らしている時は手動でだけ送る。
+			autoplay: motion.matches ? false : { delay: 3000, disableOnInteraction: true },
+			pagination: { el: ".swiper-pagination", clickable: true },
+			navigation: {
+				nextEl: ".swiper-button-next",
+				prevEl: ".swiper-button-prev",
+			},
+		});
+		const normalSpeed = carousel.params.speed;
+		const updateMotion = () => {
+			carousel.params.speed = motion.matches ? 0 : normalSpeed;
+			if (motion.matches) carousel.autoplay.stop();
+		};
+		updateMotion();
+		motion.addEventListener("change", updateMotion);
+		carouselEl.addEventListener("focusin", () => carousel.autoplay.stop());
+	}
 
 	// 2. モーダル（<dialog>）の開閉制御
 	const dialog = document.getElementById("myDialog");
